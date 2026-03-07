@@ -100,8 +100,8 @@
         <div style="text-align: right; font-size: 10px; font-weight: bold; color: var(--reyco-light);">APP MÓVIL</div>
     </header>
 
-    <main id="app-form">
-        <div class="card">
+<main id="app-form">
+        <div class="card" id="card-datos">
             <button type="button" class="acc-btn active" data-target="mod1">
                 <span>1. Datos Generales de Sitio</span><span class="acc-arrow">▼</span>
             </button>
@@ -128,33 +128,21 @@
             </div>
         </div>
 
-        <div class="card">
+        <div class="card" id="card-tiempos">
             <button type="button" class="acc-btn" data-target="mod2">
                 <span>2. Tiempos Operativos (SLA)</span><span class="acc-arrow">▼</span>
             </button>
             <div class="acc-content" id="mod2">
                 <div class="grid-2">
-                    <div class="input-group">
-                        <label>Hora Programada</label>
-                        <div class="time-wrapper"><input type="time" id="t_prog"><button type="button" class="btn-now" data-target="t_prog">AHORA</button></div>
-                    </div>
-                    <div class="input-group">
-                        <label>Arribo a sitio</label>
-                        <div class="time-wrapper"><input type="time" id="t_arr"><button type="button" class="btn-now" data-target="t_arr">AHORA</button></div>
-                    </div>
-                    <div class="input-group">
-                        <label>Acceso a SITE</label>
-                        <div class="time-wrapper"><input type="time" id="t_acc"><button type="button" class="btn-now" data-target="t_acc">AHORA</button></div>
-                    </div>
-                    <div class="input-group">
-                        <label>Término / Salida</label>
-                        <div class="time-wrapper"><input type="time" id="t_end"><button type="button" class="btn-now" data-target="t_end">AHORA</button></div>
-                    </div>
+                    <div class="input-group"><label>Hora Programada</label><div class="time-wrapper"><input type="time" id="t_prog"><button type="button" class="btn-now" data-target="t_prog">AHORA</button></div></div>
+                    <div class="input-group"><label>Arribo a sitio</label><div class="time-wrapper"><input type="time" id="t_arr"><button type="button" class="btn-now" data-target="t_arr">AHORA</button></div></div>
+                    <div class="input-group"><label>Acceso a SITE</label><div class="time-wrapper"><input type="time" id="t_acc"><button type="button" class="btn-now" data-target="t_acc">AHORA</button></div></div>
+                    <div class="input-group"><label>Término / Salida</label><div class="time-wrapper"><input type="time" id="t_end"><button type="button" class="btn-now" data-target="t_end">AHORA</button></div></div>
                 </div>
             </div>
         </div>
 
-        <div class="card">
+        <div class="card" id="card-equipos">
             <button type="button" class="acc-btn" data-target="mod3">
                 <span>3. Equipos Revisados</span><span class="acc-arrow">▼</span>
             </button>
@@ -164,7 +152,7 @@
             </div>
         </div>
 
-        <div class="card">
+        <div class="card" id="card-materiales">
             <button type="button" class="acc-btn" data-target="mod-mat">
                 <span>4. Materiales y Consumibles</span><span class="acc-arrow">▼</span>
             </button>
@@ -174,40 +162,36 @@
             </div>
         </div>
 
-        <div class="card">
+        <div class="card" id="card-infra">
             <button type="button" class="acc-btn" data-target="mod4">
-                <span>5. Infraestructura / Actividades</span><span class="acc-arrow">▼</span>
+                <span>5. Infraestructura Eléctrica</span><span class="acc-arrow">▼</span>
             </button>
             <div class="acc-content" id="mod4">
                 <div class="grid-2">
-                    <div class="box-container">
-                        <label>¿UPS en Sitio?</label>
-                        <div class="radio-row">
-                            <label><input type="radio" name="ups" value="SÍ"> SÍ</label>
-                            <label><input type="radio" name="ups" value="NO"> NO</label>
-                        </div>
-                    </div>
-                    <div class="box-container">
-                        <label>¿Aterrizado (Tierra)?</label>
-                        <div class="radio-row">
-                            <label><input type="radio" name="tierra" value="SÍ"> SÍ</label>
-                            <label><input type="radio" name="tierra" value="NO"> NO</label>
-                        </div>
-                    </div>
+                    <div class="box-container"><label>¿UPS en Sitio?</label><div class="radio-row"><label><input type="radio" name="ups" value="SÍ"> SÍ</label><label><input type="radio" name="ups" value="NO"> NO</label></div></div>
+                    <div class="box-container"><label>¿Aterrizado (Tierra)?</label><div class="radio-row"><label><input type="radio" name="tierra" value="SÍ"> SÍ</label><label><input type="radio" name="tierra" value="NO"> NO</label></div></div>
                 </div>
-                <div class="input-group" style="margin-top: 15px;">
-                    <label>Trabajos Realizados / Causa de Falla</label>
-                    <textarea id="f_acts" rows="3" placeholder="Describe aquí las actividades o por qué falló la visita..."></textarea>
+            </div>
+        </div>
+
+        <div class="card" id="card-obs">
+            <button type="button" class="acc-btn" data-target="mod-obs">
+                <span id="title-obs">6. Trabajos Realizados</span><span class="acc-arrow">▼</span>
+            </button>
+            <div class="acc-content" id="mod-obs">
+                <div class="input-group">
+                    <label id="label-obs">Descripción de actividades</label>
+                    <textarea id="f_acts" rows="4" placeholder="Describe aquí los detalles..."></textarea>
                 </div>
             </div>
         </div>
 
         <div class="card" style="border: 2px solid var(--reyco-blue);">
             <button type="button" class="acc-btn" data-target="mod5" style="background: var(--reyco-blue); color: white;">
-                <span>6. Cierre, Evaluación y Firma</span><span class="acc-arrow" style="color: white;">▼</span>
+                <span>7. Cierre y Firma</span><span class="acc-arrow" style="color: white;">▼</span>
             </button>
             <div class="acc-content" id="mod5" style="padding-top: 15px;">
-                <div class="input-group" style="margin-bottom: 20px; text-align: center; border-bottom: 1px solid #cbd5e1; padding-bottom: 15px;">
+                <div id="nps-container" class="input-group" style="margin-bottom: 20px; text-align: center; border-bottom: 1px solid #cbd5e1; padding-bottom: 15px;">
                     <label>Evaluación del Servicio (NPS)</label>
                     <div class="radio-row">
                         <label><input type="radio" name="nps" value="Excelente"> Excelente</label>

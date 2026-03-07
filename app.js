@@ -1,3 +1,4 @@
+document.addEventListener("DOMContentLoaded", () => {
 /* ===============================
 ACORDEONES
 ================================ */
@@ -219,4 +220,6 @@ document.getElementById("btnPDF").addEventListener("click", () => {
     }
 
     window.print();
+});
+
 });

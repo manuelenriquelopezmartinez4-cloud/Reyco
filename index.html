@@ -111,12 +111,8 @@
 </head>
 <body>
 
-    <!-- =========================================
-         INTERFAZ MÓVIL (PANTALLA)
-         ========================================= -->
     <header>
         <div>
-            <!-- LOGO EN BLANCO PARA MODO OSCURO (HEADER) -->
             <svg viewBox="0 0 350 120" class="header-logo">
                 <text x="0" y="80" font-family="Arial, sans-serif" font-size="80" font-weight="900" fill="#ffffff">REYC</text>
                 <circle cx="280" cy="55" r="25" fill="none" stroke="#ffffff" stroke-width="16"/>
@@ -133,7 +129,6 @@
     </header>
 
     <main id="app-form">
-        <!-- 1. Datos -->
         <div class="card">
             <button type="button" class="acc-btn active" data-target="mod1">
                 <span>1. Datos Generales de Sitio</span>
@@ -143,7 +138,6 @@
                 <div class="grid-2">
                     <div class="input-group">
                         <label style="color: var(--reyco-blue);">📅 Fecha de Visita</label>
-                        <!-- Selector de Fecha Nativo de Android Grande -->
                         <input type="date" id="f_fecha" class="date-highlight">
                     </div>
                     <div class="input-group">
@@ -163,7 +157,6 @@
             </div>
         </div>
 
-        <!-- 2. Tiempos -->
         <div class="card">
             <button type="button" class="acc-btn" data-target="mod2">
                 <span>2. Tiempos Operativos (SLA)</span>
@@ -179,7 +172,6 @@
             </div>
         </div>
 
-        <!-- 3. Equipos y Estados Críticos -->
         <div class="card">
             <button type="button" class="acc-btn" data-target="mod3">
                 <span>3. Equipos Revisados y Estado</span>
@@ -191,7 +183,6 @@
             </div>
         </div>
 
-        <!-- 4. Infraestructura -->
         <div class="card">
             <button type="button" class="acc-btn" data-target="mod4">
                 <span>4. Infraestructura y Oportunidades</span>
@@ -232,7 +223,6 @@
             </div>
         </div>
 
-        <!-- 5. Firma -->
         <div class="card" style="border: 2px solid var(--reyco-blue);">
             <button type="button" class="acc-btn" data-target="mod5" style="background: var(--reyco-blue); color: white;">
                 <span>5. Firma de Visto Bueno</span>
@@ -247,18 +237,13 @@
         </div>
     </main>
 
-    <!-- BARRA FLOTANTE -->
     <div class="bottom-bar">
         <button type="button" class="btn-pdf" id="btnPDF">📄 GENERAR REPORTE (PDF)</button>
     </div>
 
-    <!-- =========================================
-         PLANTILLA PDF (A COLOR NATIVO)
-         ========================================= -->
     <div id="print-template">
         <div class="p-header">
             <div>
-                <!-- LOGO AZUL Y ROJO PARA LA IMPRESIÓN (PDF) -->
                 <svg viewBox="0 0 350 120" class="p-logo-svg">
                     <text x="0" y="80" font-family="Arial, sans-serif" font-size="80" font-weight="900" fill="#154360">REYC</text>
                     <circle cx="280" cy="55" r="25" fill="none" stroke="#154360" stroke-width="16"/>
@@ -316,7 +301,7 @@
 
         <div class="p-section" style="margin-top: 25px;">5. Visto Bueno y Firmas</div>
         <table class="p-sigs">
-<tr>
+            <tr>
                 <td>
                     <img id="pSigImg" class="p-sig-img">
                     <div class="p-sig-line"></div>
@@ -331,473 +316,6 @@
         </table>
     </div>
 
-<script>
-
-/* ===============================
-ACORDEONES
-================================ */
-
-document.querySelectorAll(".acc-btn").forEach(btn=>{
-btn.addEventListener("click",()=>{
-
-const target=document.getElementById(btn.dataset.target)
-
-btn.classList.toggle("active")
-target.classList.toggle("open")
-
-})
-})
-
-/* ===============================
-GENERADOR DE FOLIO
-================================ */
-
-function generarFolio(cliente){
-
-const f=new Date()
-
-const y=f.getFullYear()
-const m=String(f.getMonth()+1).padStart(2,"0")
-const d=String(f.getDate()).padStart(2,"0")
-
-const h=String(f.getHours()).padStart(2,"0")
-const min=String(f.getMinutes()).padStart(2,"0")
-
-const clean=cliente.replace(/\s+/g,"_")
-
-return `REYCO-${clean}-${y}${m}${d}-${h}${min}`
-
-}
-
-/* ===============================
-EQUIPOS DINÁMICOS
-================================ */
-
-const eqContainer=document.getElementById("eq-container")
-const btnAddEq=document.getElementById("btnAddEq")
-
-let eqCount=0
-
-function crearEquipo(){
-
-eqCount++
-
-const div=document.createElement("div")
-div.className="eq-item"
-
-div.innerHTML=`
-
-<button type="button" class="btn-delete">×</button>
-
-<input type="text" placeholder="Modelo / Equipo">
-
-<input type="text" placeholder="Número de Serie">
-
-<input type="text" placeholder="Ubicación">
-
-<select class="estado-equipo">
-<option>Buen estado</option>
-<option>Mantenimiento</option>
-<option>Crítico</option>
-</select>
-
-<div class="eq-critical-details" style="display:none">
-
-<label>¿Equipo abierto en sitio?</label>
-<select class="crit-open">
-<option>No</option>
-<option>Sí</option>
-</select>
-
-<label>Observaciones técnicas</label>
-<textarea class="crit-obs" rows="2"></textarea>
-
-<label>Acciones realizadas</label>
-
-<div class="check-grid">
-
-<label class="check-item">
-<input type="checkbox"> Limpieza básica
-</label>
-
-<label class="check-item">
-<input type="checkbox"> Revisión cableado
-</label>
-
-<label class="check-item">
-<input type="checkbox"> Reinicio controlado
-</label>
-
-<label class="check-item">
-<input type="checkbox"> Reemplazo recomendado
-</label>
-
-</div>
-
-<label style="margin-top:8px">
-<input type="checkbox" class="crit-ret"> Retiro de equipo
-</label>
-
-</div>
-
-`
-
-div.querySelector(".btn-delete").onclick=()=>div.remove()
-
-const estado=div.querySelector(".estado-equipo")
-const critico=div.querySelector(".eq-critical-details")
-
-estado.addEventListener("change",()=>{
-
-if(estado.value==="Crítico"){
-critico.style.display="block"
-}else{
-critico.style.display="none"
-}
-
-})
-
-eqContainer.appendChild(div)
-
-}
-
-btnAddEq.addEventListener("click",crearEquipo)
-    /* ===============================
-FIRMA DIGITAL
-================================ */
-
-const canvas=document.getElementById("sigCanvas")
-const ctx=canvas.getContext("2d")
-
-let drawing=false
-
-function getPos(e){
-
-const rect=canvas.getBoundingClientRect()
-
-return{
-x:(e.touches?e.touches[0].clientX:e.clientX)-rect.left,
-y:(e.touches?e.touches[0].clientY:e.clientY)-rect.top
-}
-
-}
-
-function startDraw(e){
-
-drawing=true
-const pos=getPos(e)
-
-ctx.beginPath()
-ctx.moveTo(pos.x,pos.y)
-
-}
-
-function draw(e){
-
-if(!drawing)return
-
-e.preventDefault()
-
-const pos=getPos(e)
-
-ctx.lineTo(pos.x,pos.y)
-ctx.stroke()
-
-}
-
-function endDraw(){
-drawing=false
-}
-
-canvas.addEventListener("mousedown",startDraw)
-canvas.addEventListener("mousemove",draw)
-canvas.addEventListener("mouseup",endDraw)
-
-canvas.addEventListener("touchstart",startDraw)
-canvas.addEventListener("touchmove",draw)
-canvas.addEventListener("touchend",endDraw)
-
-document.getElementById("btnClearSig").onclick=()=>{
-ctx.clearRect(0,0,canvas.width,canvas.height)
-}
-    /* ===============================
-GENERAR PDF
-================================ */
-
-document.getElementById("btnPDF").addEventListener("click",()=>{
-
-const cliente=document.getElementById("f_cliente").value
-
-const folio=generarFolio(cliente)
-
-document.title=folio
-
-const fecha=new Date().toLocaleDateString("es-MX")
-
-document.getElementById("pDate").textContent=fecha
-
-document.getElementById("pCliente").textContent=cliente
-
-document.getElementById("pSitio").textContent=
-document.getElementById("f_sitio").value
-
-document.getElementById("pTipo").textContent=
-document.getElementById("f_tipo").value
-
-document.getElementById("pIng").textContent=
-document.getElementById("f_ing").value
-
-document.getElementById("pDir").textContent=
-document.getElementById("f_direccion").value
-
-document.getElementById("pT1").textContent=
-document.getElementById("t_prog").value
-
-document.getElementById("pT2").textContent=
-document.getElementById("t_arr").value
-
-document.getElementById("pT3").textContent=
-document.getElementById("t_acc").value
-
-document.getElementById("pT4").textContent=
-document.getElementById("t_end").value
-
-document.getElementById("pActs").textContent=
-document.getElementById("f_acts").value
-
-/* tabla equipos */
-
-const tbody=document.querySelector("#pEqTable tbody")
-tbody.innerHTML=""
-
-let equiposRetirados=[]
-
-document.querySelectorAll(".eq-item").forEach((eq,i)=>{
-
-const modelo=eq.querySelectorAll("input")[0].value
-const serie=eq.querySelectorAll("input")[1].value
-const ubic=eq.querySelectorAll("input")[2].value
-const estado=eq.querySelector(".estado-equipo").value
-
-let detalle=""
-
-if(estado==="Crítico"){
-
-const abierto=eq.querySelector(".crit-open").value
-const obs=eq.querySelector(".crit-obs").value
-
-detalle=`CRITICO / Abierto:${abierto} / ${obs}`
-
-if(eq.querySelector(".crit-ret").checked){
-
-equiposRetirados.push({
-modelo:modelo,
-serie:serie,
-ubicacion:ubic
-})
-
-}
-
-}
-
-const tr=document.createElement("tr")
-
-tr.innerHTML=`
-
-<td>${i+1}</td>
-<td>${modelo}</td>
-<td>${serie}</td>
-<td>${ubic}</td>
-<td>${estado} ${detalle}</td>
-
-`
-
-tbody.appendChild(tr)
-
-})
-
-/* firma */
-
-const dataURL=canvas.toDataURL()
-
-document.getElementById("pSigImg").src=dataURL
-
-document.getElementById("pFirma").textContent=
-document.getElementById("f_firma").value
-
-/* ACUSE DE RETIRO */
-
-if(equiposRetirados.length>0){
-
-const div=document.createElement("div")
-
-div.style.pageBreakBefore="always"
-
-let filas=""
-
-equiposRetirados.forEach((eq,i)=>{
-
-filas+=`
-
-<tr>
-
-<td>${i+1}</td>
-<td>${eq.modelo}</td>
-<td>${eq.serie}</td>
-<td>${eq.ubicacion}</td>
-
-</tr>
-
-`
-
-})
-
-div.innerHTML=`
-
-<div class="p-header">
-
-<div>
-
-<svg viewBox="0 0 350 120" class="p-logo-svg">
-
-<text x="0" y="80" font-family="Arial" font-size="80" font-weight="900" fill="#154360">REYC</text>
-
-</svg>
-
-</div>
-
-<div style="text-align:right">
-
-<h2 class="p-title">ACUSE DE RETIRO DE EQUIPO</h2>
-
-<p style="font-size:11px">Folio: <strong>${folio}</strong></p>
-
-<p style="font-size:11px">Fecha: <strong>${fecha}</strong></p>
-
-</div>
-
-</div>
-
-
-<div class="p-section">Información del cliente</div>
-
-<table class="p-table">
-
-<tr>
-
-<th width="20%">Cliente</th>
-<td width="80%">${cliente}</td>
-
-</tr>
-
-</table>
-
-
-<div class="p-section">Equipos retirados del sitio</div>
-
-<table class="p-table">
-
-<thead>
-
-<tr>
-
-<th>#</th>
-<th>Modelo</th>
-<th>No Serie</th>
-<th>Ubicación</th>
-
-</tr>
-
-</thead>
-
-<tbody>
-
-${filas}
-
-</tbody>
-
-</table>
-
-
-<div class="p-section">Responsabilidad del equipo</div>
-
-<div style="border:1px solid #cbd5e1;padding:12px;font-size:11px;line-height:1.4">
-
-El cliente autoriza a REYCO ESPECIALISTAS S.A. de C.V. el retiro temporal del equipo descrito en este documento con el fin de realizar diagnóstico técnico, reparación o evaluación especializada.
-
-Durante este proceso, REYCO se compromete a resguardar el equipo y realizar las pruebas necesarias para determinar su estado operativo.
-
-El cliente reconoce que el equipo fue retirado del sitio bajo su autorización y que será informado posteriormente del resultado del diagnóstico y las acciones correctivas recomendadas.
-
-</div>
-
-
-<table class="p-sigs">
-
-<tr>
-
-<td>
-
-<div class="p-sig-line"></div>
-
-Responsable del cliente
-
-</td>
-
-<td>
-
-<div class="p-sig-line"></div>
-
-Ingeniero REYCO
-
-</td>
-
-</tr>
-
-</table>
-
-`
-
-document.getElementById("print-template").appendChild(div)
-
-}
-
-div.innerHTML=`
-
-<h2>ACUSE DE RETIRO DE EQUIPO</h2>
-
-<p>Cliente: ${cliente}</p>
-
-<p>Equipo retirado: ${retiroEquipo}</p>
-
-<p>No Serie: ${retiroSerie}</p>
-
-<p>Fecha retiro: ${fecha}</p>
-
-<p>Motivo: Diagnóstico / reparación</p>
-
-<br><br>
-
-___________________________  
-Responsable del cliente
-
-<br><br>
-
-___________________________  
-Ingeniero REYCO
-
-`
-
-document.getElementById("print-template").appendChild(div)
-
-}
-
-window.print()
-
-})
-
-</script>
-    </script>
     <script src="app.js"></script>
 </body>
 </html>

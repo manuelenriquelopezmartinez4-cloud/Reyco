@@ -19,8 +19,11 @@
 
         @media screen {
             #print-template { display: none !important; }
-            header { background: var(--reyco-blue); padding: 12px 20px; color: white; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid var(--reyco-red); position: sticky; top: 0; z-index: 50; }
-            .header-logo { width: 140px; height: 48px; display: block; }
+            
+            /* HEADER AJUSTADO PARA EL NUEVO LOGO.PNG */
+            header { background: var(--reyco-blue); padding: 10px 20px; color: white; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid var(--reyco-red); position: sticky; top: 0; z-index: 50; }
+            .header-logo { height: 45px; max-width: 150px; object-fit: contain; background: white; padding: 5px 10px; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+            
             main { padding: 15px; max-width: 700px; margin: 0 auto; }
             
             .card { background: white; border-radius: 12px; margin-bottom: 15px; border: 1px solid #e2e8f0; overflow: hidden; }
@@ -35,9 +38,10 @@
             input[type="text"], input[type="time"], input[type="date"], input[type="number"], select, textarea { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; outline: none; }
             .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
             
-            /* Nuevos estilos para SLA y botones */
-            .time-wrapper { display: flex; gap: 5px; }
-            .btn-now { background: var(--reyco-light); color: white; border: none; border-radius: 8px; padding: 0 12px; font-weight: bold; font-size: 12px; cursor: pointer; }
+            /* ALINEACIÓN DE HORA CORREGIDA */
+            .time-wrapper { display: flex; gap: 8px; align-items: stretch; }
+            .time-wrapper input { flex: 1; margin: 0; }
+            .btn-now { background: var(--reyco-light); color: white; border: none; border-radius: 8px; padding: 0 15px; font-weight: bold; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
             
             .box-container { background: white; padding: 12px; border: 1px solid var(--border); border-radius: 8px; text-align: center; }
             .radio-row { display: flex; justify-content: center; gap: 15px; margin-top: 8px; flex-wrap: wrap; }
@@ -67,16 +71,23 @@
             
             #print-template { display: block !important; padding: 15mm; font-family: Arial, sans-serif; width: 100%; }
             .p-header { display: flex; justify-content: space-between; border-bottom: 4px solid #C0392B; padding-bottom: 10px; margin-bottom: 15px; align-items: flex-end; }
-            .p-logo-svg { width: 250px; height: auto; display: block; }
+            
+            /* Logo en el PDF */
+            .p-logo-img { max-height: 60px; max-width: 250px; object-fit: contain; }
+            
             .p-title { font-size: 18px; color: #154360; font-weight: 900; margin: 0 0 5px 0; text-transform: uppercase; }
             .p-section { background: #154360; color: white; padding: 4px 8px; font-weight: bold; font-size: 11px; margin: 15px 0 10px 0; }
             .p-table { width: 100%; border-collapse: collapse; font-size: 10px; margin-bottom: 10px; }
             .p-table th { background: #154360; color: white; padding: 5px; text-align: left; }
             .p-table td { border-bottom: 1px solid #cbd5e1; padding: 5px; }
+            
+            /* ALINEACIÓN DE FIRMAS EN PDF CORREGIDA */
             .p-sigs { width: 100%; margin-top: 30px; text-align: center; border-collapse: collapse; page-break-inside: avoid; }
-            .p-sigs td { width: 50%; vertical-align: bottom; height: 90px; }
+            .p-sigs td { width: 50%; vertical-align: bottom; }
+            .p-sig-box { height: 80px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; margin-bottom: 5px; }
             .p-sig-line { border-bottom: 1px solid black; width: 80%; margin: 0 auto 5px auto; }
-            .p-sig-img { max-height: 70px; max-width: 80%; display: block; margin: 0 auto; }
+            .p-sig-img { max-height: 70px; max-width: 80%; }
+            
             .alerta-riesgo { background: #fef2f2; color: #C0392B; border: 1px solid #C0392B; padding: 10px; font-size: 10px; font-weight: bold; margin-top: 10px; text-align: center; }
         }
     </style>
@@ -85,22 +96,12 @@
 
     <header>
         <div>
-            <svg viewBox="0 0 350 120" class="header-logo">
-                <text x="0" y="80" font-family="Arial, sans-serif" font-size="80" font-weight="900" fill="#ffffff">REYC</text>
-                <circle cx="280" cy="55" r="25" fill="none" stroke="#ffffff" stroke-width="16"/>
-                <circle cx="295" cy="35" r="6" fill="#5DADE2"/>
-                <path d="M310,20 A30,30 0 0,1 330,50" fill="none" stroke="#5DADE2" stroke-width="5"/>
-                <path d="M320,10 A45,45 0 0,1 350,60" fill="none" stroke="#5DADE2" stroke-width="5"/>
-                <path d="M330,0  A60,60 0 0,1 370,70" fill="none" stroke="#5DADE2" stroke-width="5"/>
-                <line x1="60" y1="95" x2="310" y2="95" stroke="#5DADE2" stroke-width="4"/>
-                <line x1="310" y1="95" x2="310" y2="80" stroke="#5DADE2" stroke-width="4"/>
-                <text x="50" y="115" font-family="Arial, sans-serif" font-size="16" font-weight="bold" font-style="italic" fill="#ffffff">ESPECIALISTAS S.A DE C.V</text>
-            </svg>
+            <img src="logo.png" alt="REYCO" class="header-logo">
         </div>
         <div style="text-align: right; font-size: 10px; font-weight: bold; color: var(--reyco-light);">APP MÓVIL</div>
     </header>
 
-<main id="app-form">
+    <main id="app-form">
         <div class="card" id="card-datos">
             <button type="button" class="acc-btn active" data-target="mod1">
                 <span>1. Datos Generales de Sitio</span><span class="acc-arrow">▼</span>
@@ -200,7 +201,6 @@
                         <label><input type="radio" name="nps" value="Malo"> Malo</label>
                     </div>
                 </div>
-
                 <button type="button" class="btn-clear" id="btnClearSig">BORRAR FIRMA</button>
                 <label>Firme dentro del recuadro</label>
                 <canvas id="sigCanvas"></canvas>

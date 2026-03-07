@@ -24,6 +24,59 @@ document.addEventListener("DOMContentLoaded", () => {
         const clean = (cliente || "CLI").replace(/\s+/g, "_").toUpperCase();
         return `REYCO-${clean}-${y}${m}${d}-${h}${min}`;
     }
+    /* ===============================
+    LÓGICA DE FORMULARIO DINÁMICO
+    ================================ */
+    const tipoSelect = document.getElementById("f_tipo");
+    const cardEquipos = document.getElementById("card-equipos");
+    const cardMateriales = document.getElementById("card-materiales");
+    const cardInfra = document.getElementById("card-infra");
+    const titleObs = document.getElementById("title-obs");
+    const labelObs = document.getElementById("label-obs");
+    const npsContainer = document.getElementById("nps-container");
+
+    function adaptarFormulario() {
+        if (!tipoSelect) return;
+        const tipo = tipoSelect.value;
+
+        if (tipo === "Visita Fallida") {
+            // Ocultar lo que no sirve en visita fallida
+            if(cardEquipos) cardEquipos.style.display = "none";
+            if(cardMateriales) cardMateriales.style.display = "none";
+            if(cardInfra) cardInfra.style.display = "none";
+            if(npsContainer) npsContainer.style.display = "none";
+            
+            // Cambiar los textos para que tengan sentido
+            if(titleObs) titleObs.textContent = "Causa de Visita Fallida";
+            if(labelObs) labelObs.textContent = "Detalla el motivo por el cual no se ejecutó el servicio:";
+            
+        } else if (tipo === "Levantamiento Técnico") {
+            // En un levantamiento casi nunca se usan materiales, los ocultamos por limpieza
+            if(cardEquipos) cardEquipos.style.display = "block";
+            if(cardMateriales) cardMateriales.style.display = "none";
+            if(cardInfra) cardInfra.style.display = "block";
+            if(npsContainer) npsContainer.style.display = "block";
+            
+            if(titleObs) titleObs.textContent = "Trabajos Realizados";
+            if(labelObs) labelObs.textContent = "Descripción del levantamiento:";
+
+        } else {
+            // Mantenimiento y otros (Muestra todo)
+            if(cardEquipos) cardEquipos.style.display = "block";
+            if(cardMateriales) cardMateriales.style.display = "block";
+            if(cardInfra) cardInfra.style.display = "block";
+            if(npsContainer) npsContainer.style.display = "block";
+
+            if(titleObs) titleObs.textContent = "Trabajos Realizados";
+            if(labelObs) labelObs.textContent = "Descripción de actividades y reparaciones:";
+        }
+    }
+
+    // Escuchar cada que el técnico cambie el selector
+    if (tipoSelect) {
+        tipoSelect.addEventListener("change", adaptarFormulario);
+        adaptarFormulario(); // Ejecutar una vez al cargar la página para acomodar la vista inicial
+    }
 
     /* ===============================
     BOTONES DE HORA ACTUAL (SLA)
@@ -359,3 +412,4 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 });
+

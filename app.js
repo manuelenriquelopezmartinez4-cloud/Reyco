@@ -1,78 +1,404 @@
-/* =========================================
-   DISEÑO Y ESTILOS MÓVILES (NATIVOS)
-   ========================================= */
-:root {
-    --reyco-blue: #154360;
-    --reyco-light: #5DADE2;
-    --reyco-red: #C0392B;
-    --bg-color: #f1f5f9;
-    --text-dark: #1e293b;
-    --border: #cbd5e1;
-    --alert-bg: #fef2f2;
-    --alert-border: #fca5a5;
-}
+document.addEventListener("DOMContentLoaded", () => {
 
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, Roboto, sans-serif; }
-body { background: var(--bg-color); color: var(--text-dark); padding-bottom: 120px; -webkit-tap-highlight-color: transparent; }
+    /* ===============================
+    ACORDEONES
+    ================================ */
+    document.querySelectorAll(".acc-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const target = document.getElementById(btn.dataset.target);
+            btn.classList.toggle("active");
+            if (target) target.classList.toggle("open");
+        });
+    });
 
-/* =========================================
-   VISTA MÓVIL (PANTALLA)
-   ========================================= */
-@media screen {
-    #print-template { display: none !important; }
-    
-    header { background: var(--reyco-blue); padding: 10px 20px; color: white; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid var(--reyco-red); position: sticky; top: 0; z-index: 50; }
-    .header-logo { height: 45px; max-width: 150px; object-fit: contain; background: white; padding: 5px 10px; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
-    
-    main { padding: 15px; max-width: 700px; margin: 0 auto; }
-    
-    .card { background: white; border-radius: 12px; margin-bottom: 15px; border: 1px solid #e2e8f0; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-    .acc-btn { width: 100%; padding: 18px 15px; background: white; border: none; font-weight: 800; font-size: 15px; color: var(--reyco-blue); text-align: left; display: flex; justify-content: space-between; cursor: pointer; outline: none; }
-    .acc-content { display: none; padding: 0 15px 15px 15px; background: #f8fafc; border-top: 1px solid #e2e8f0; }
-    .acc-arrow { font-size: 12px; transition: transform 0.2s; }
-    .acc-btn.active .acc-arrow { transform: rotate(180deg); }
-    .acc-content.open { display: block; }
+    /* ===============================
+    LÓGICA DE FORMULARIO DINÁMICO
+    ================================ */
+    const tipoSelect = document.getElementById("f_tipo");
+    const cardEquipos = document.getElementById("card-equipos");
+    const cardMateriales = document.getElementById("card-materiales");
+    const cardInfra = document.getElementById("card-infra");
+    const titleObs = document.getElementById("title-obs");
+    const labelObs = document.getElementById("label-obs");
+    const npsContainer = document.getElementById("nps-container");
 
-    .input-group { margin-bottom: 12px; }
-    label { display: block; font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; margin-bottom: 5px; }
-    input, select, textarea { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; outline: none; background: white; }
-    
-    .time-wrapper { display: flex; gap: 8px; align-items: stretch; }
-    .time-wrapper input { flex: 1; }
-    .btn-now { background: var(--reyco-light); color: white; border: none; border-radius: 8px; padding: 0 15px; font-weight: bold; font-size: 12px; cursor: pointer; }
-    
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .box-container { background: white; padding: 12px; border: 1px solid var(--border); border-radius: 8px; text-align: center; }
-    .radio-row { display: flex; justify-content: center; gap: 15px; margin-top: 8px; flex-wrap: wrap; }
-    
-    /* Checkgrids para Oportunidades e Instalación */
-    .check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-    .check-item { background: white; border: 1px solid var(--border); padding: 10px; border-radius: 6px; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: bold; cursor: pointer; }
-    .check-item input { width: auto; padding: 0; }
+    function adaptarFormulario() {
+        if (!tipoSelect) return;
+        const tipo = tipoSelect.value;
 
-    .eq-item { background: white; padding: 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; position: relative; border-left: 4px solid var(--reyco-light); }
-    .btn-delete { position: absolute; top: 12px; right: 12px; background: none; border: none; color: var(--reyco-red); font-weight: bold; font-size: 18px; cursor: pointer; }
-    .btn-add { width: 100%; padding: 14px; background: #ebf5fb; color: var(--reyco-blue); border: 2px dashed var(--reyco-light); border-radius: 8px; font-weight: 900; font-size: 14px; cursor: pointer; margin-top: 10px; }
-    
-    #sigCanvas { width: 100%; height: 160px; border: 2px dashed #94a3b8; border-radius: 6px; background: #fff; touch-action: none; cursor: crosshair; }
-    .btn-clear { background: #fee2e2; color: var(--reyco-red); border: 1px solid var(--reyco-red); padding: 6px 12px; border-radius: 4px; font-size: 11px; font-weight: bold; float: right; margin-bottom: 5px; cursor: pointer; }
-    
-    .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: white; padding: 15px; border-top: 1px solid #e2e8f0; display: flex; gap: 10px; z-index: 100; box-shadow: 0 -4px 10px rgba(0,0,0,0.1); }
-    .btn-pdf { flex: 1; padding: 18px; border-radius: 10px; font-weight: 900; background: var(--reyco-blue); color: white; border: none; text-align: center; font-size: 15px; cursor: pointer; text-transform: uppercase; }
-}
+        if (tipo === "Visita Fallida") {
+            if(cardEquipos) cardEquipos.style.display = "none";
+            if(cardMateriales) cardMateriales.style.display = "none";
+            if(cardInfra) cardInfra.style.display = "none";
+            if(npsContainer) npsContainer.style.display = "none";
+            if(titleObs) titleObs.textContent = "Causa de Visita Fallida";
+            if(labelObs) labelObs.textContent = "Detalla el motivo por el cual no se ejecutó el servicio:";
+        } else if (tipo === "Levantamiento Técnico") {
+            if(cardEquipos) cardEquipos.style.display = "block";
+            if(cardMateriales) cardMateriales.style.display = "none";
+            if(cardInfra) cardInfra.style.display = "block";
+            if(npsContainer) npsContainer.style.display = "block";
+            if(titleObs) titleObs.textContent = "Trabajos Realizados";
+            if(labelObs) labelObs.textContent = "Descripción del levantamiento:";
+        } else {
+            if(cardEquipos) cardEquipos.style.display = "block";
+            if(cardMateriales) cardMateriales.style.display = "block";
+            if(cardInfra) cardInfra.style.display = "block";
+            if(npsContainer) npsContainer.style.display = "block";
+            if(titleObs) titleObs.textContent = "Trabajos Realizados";
+            if(labelObs) labelObs.textContent = "Descripción de actividades y reparaciones:";
+        }
+    }
 
-/* =========================================
-   VISTA IMPRESIÓN (PDF)
-   ========================================= */
-@media print {
-    @page { margin: 0; size: A4 portrait; }
-    body { background: white; padding: 0; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    header, main, .bottom-bar { display: none !important; }
-    
-    #print-template { display: block !important; padding: 15mm; font-family: Arial, sans-serif; width: 100%; color: #000; }
-    
-    .p-header { display: flex; justify-content: space-between; border-bottom: 4px solid var(--reyco-red); padding-bottom: 10px; margin-bottom: 15px; align-items: center; }
-    .p-logo-img { max-height: 85px; width: auto; display: block; }
-    
-    .p-title { font-size: 18px; color: var(--reyco-blue); font-weight: 900; margin: 0 0 5px 0; text-transform: uppercase; }
-    .p-section { background: var(--reyco-blue); color: white; padding: 6px 10px; font-weight: bold; font-
+    if (tipoSelect) {
+        tipoSelect.addEventListener("change", adaptarFormulario);
+        adaptarFormulario(); 
+    }
+
+    /* ===============================
+    GENERADOR DE FOLIO
+    ================================ */
+    function generarFolio(cliente) {
+        const f = new Date();
+        const y = f.getFullYear();
+        const m = String(f.getMonth() + 1).padStart(2, "0");
+        const d = String(f.getDate()).padStart(2, "0");
+        const h = String(f.getHours()).padStart(2, "0");
+        const min = String(f.getMinutes()).padStart(2, "0");
+        const clean = (cliente || "CLI").replace(/\s+/g, "_").toUpperCase();
+        return `REYCO-${clean}-${y}${m}${d}-${h}${min}`;
+    }
+
+    /* ===============================
+    BOTONES DE HORA ACTUAL (SLA)
+    ================================ */
+    document.querySelectorAll('.btn-now').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const inputId = btn.dataset.target;
+            const now = new Date();
+            document.getElementById(inputId).value = now.toTimeString().substring(0, 5);
+        });
+    });
+
+    /* ===============================
+    EQUIPOS DINÁMICOS
+    ================================ */
+    const eqContainer = document.getElementById("eq-container");
+    const btnAddEq = document.getElementById("btnAddEq");
+
+    function crearEquipo() {
+        const div = document.createElement("div");
+        div.className = "eq-item";
+        div.innerHTML = `
+            <button type="button" class="btn-delete">×</button>
+            <input type="text" placeholder="Modelo / Equipo" class="eq-mod">
+            <input type="text" placeholder="Número de Serie" class="eq-ser">
+            <input type="text" placeholder="Ubicación" class="eq-ubi">
+            <select class="estado-equipo">
+                <option>Buen estado</option>
+                <option>Mantenimiento</option>
+                <option>Crítico</option>
+            </select>
+            <div class="eq-critical-details" style="display:none">
+                <label>Observaciones técnicas</label>
+                <textarea class="crit-obs" rows="2"></textarea>
+                <label style="margin-top:8px"><input type="checkbox" class="crit-ret" value="Retiro a taller"> Retiro a taller (Acuse)</label>
+            </div>
+        `;
+        div.querySelector(".btn-delete").onclick = () => div.remove();
+        const estado = div.querySelector(".estado-equipo");
+        const critico = div.querySelector(".eq-critical-details");
+        estado.addEventListener("change", () => {
+            critico.style.display = estado.value === "Crítico" ? "block" : "none";
+        });
+        if(eqContainer) eqContainer.appendChild(div);
+    }
+    if(btnAddEq) btnAddEq.addEventListener("click", crearEquipo);
+
+    /* ===============================
+    MATERIALES DINÁMICOS
+    ================================ */
+    const matContainer = document.getElementById("mat-container");
+    const btnAddMat = document.getElementById("btnAddMat");
+
+    function crearMaterial() {
+        const div = document.createElement("div");
+        div.className = "eq-item";
+        div.innerHTML = `
+            <button type="button" class="btn-delete">×</button>
+            <div style="display:flex; gap:10px;">
+                <input type="number" placeholder="Cant." style="width: 80px;" class="mat-cant">
+                <input type="text" placeholder="Descripción del Material" class="mat-desc">
+            </div>
+        `;
+        div.querySelector(".btn-delete").onclick = () => div.remove();
+        if(matContainer) matContainer.appendChild(div);
+    }
+    if(btnAddMat) btnAddMat.addEventListener("click", crearMaterial);
+
+    /* ===============================
+    FIRMA DIGITAL
+    ================================ */
+    const canvas = document.getElementById("sigCanvas");
+    let ctx = null;
+    let signatureIsEmpty = true; // Para saber si realmente firmaron
+
+    if (canvas) {
+        ctx = canvas.getContext("2d");
+        let drawing = false;
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            return { x: (e.touches ? e.touches[0].clientX : e.clientX) - rect.left, y: (e.touches ? e.touches[0].clientY : e.clientY) - rect.top };
+        }
+        function startDraw(e) { drawing = true; signatureIsEmpty = false; const pos = getPos(e); ctx.beginPath(); ctx.moveTo(pos.x, pos.y); }
+        function draw(e) { if (!drawing) return; e.preventDefault(); const pos = getPos(e); ctx.lineTo(pos.x, pos.y); ctx.stroke(); }
+        function endDraw() { drawing = false; }
+        
+        canvas.addEventListener("mousedown", startDraw); canvas.addEventListener("mousemove", draw); canvas.addEventListener("mouseup", endDraw);
+        canvas.addEventListener("touchstart", startDraw); canvas.addEventListener("touchmove", draw); canvas.addEventListener("touchend", endDraw);
+
+        document.getElementById("btnClearSig").onclick = () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            signatureIsEmpty = true;
+        };
+    }
+
+    /* ===============================
+    GENERACIÓN DINÁMICA DE PDF
+    ================================ */
+    const btnPDF = document.getElementById("btnPDF");
+    if(btnPDF) {
+        btnPDF.addEventListener("click", () => {
+            const cliente = document.getElementById("f_cliente")?.value || "Cliente";
+            const folio = generarFolio(cliente);
+            document.title = folio;
+            const fecha = document.getElementById("f_fecha")?.value || new Date().toLocaleDateString();
+            const tipoSrv = document.getElementById("f_tipo")?.value;
+            const firmaNombre = document.getElementById("f_firma")?.value || "_________________________";
+            
+            // Si el canvas no está vacío, sacamos la imagen. Si está vacío, mandamos un string vacío.
+            const firmaDataURL = (!signatureIsEmpty && canvas) ? canvas.toDataURL() : "";
+            const trabajos = document.getElementById("f_acts")?.value || "Sin observaciones.";
+
+            const pTemplate = document.getElementById("print-template");
+            pTemplate.innerHTML = ""; 
+
+            // ==========================================
+            // NUEVO LOGO (IMAGEN PNG)
+            // ==========================================
+            const logoHTML = `<img src="logo.png" class="p-logo-img">`;
+
+            // ==========================================
+            // LOGICA: VISITA FALLIDA
+            // ==========================================
+            if (tipoSrv === "Visita Fallida") {
+                pTemplate.innerHTML = `
+                    <div class="p-header">
+                        <div>${logoHTML}</div>
+                        <div style="text-align: right;">
+                            <h2 class="p-title" style="color: #C0392B;">ACTA DE VISITA FALLIDA</h2>
+                            <p style="font-size:11px; color:#64748b; margin:0;">Folio: <strong>${folio}</strong></p>
+                            <p style="font-size:11px; color:#64748b; margin:0;">Fecha: <strong>${fecha}</strong></p>
+                        </div>
+                    </div>
+                    
+                    <div class="p-section">1. Información del Sitio</div>
+                    <table class="p-table">
+                        <tr><th width="15%">Cliente:</th><td width="35%">${cliente}</td><th width="15%">ID Sitio:</th><td width="35%">${document.getElementById("f_sitio").value}</td></tr>
+                        <tr><th>Ingeniero:</th><td>${document.getElementById("f_ing").value}</td><th>Tipo Serv:</th><td>Visita Fallida</td></tr>
+                    </table>
+
+                    <div class="p-section">2. Causa de Rechazo / Observaciones</div>
+                    <div style="border: 1px solid #C0392B; background: #fef2f2; padding: 15px; font-size: 12px; min-height: 80px; white-space: pre-wrap;">${trabajos}</div>
+
+                    <div class="p-section">3. Disposiciones Generales (SLA)</div>
+                    <div style="border: 1px solid #cbd5e1; padding: 10px; font-size: 10px; text-align: justify; line-height: 1.4;">
+                        Por medio del presente documento se hace constar que el ingeniero asignado por REYCO ESPECIALISTAS S.A. DE C.V. se presentó en sitio en tiempo y forma según el SLA acordado. Sin embargo, no fue posible llevar a cabo los trabajos programados por razones imputables a factores externos detallados en el rubro anterior. El tiempo invertido en traslados y tiempos de espera será considerado para la facturación o deducción de horas.
+                    </div>
+
+                    <table class="p-sigs">
+                        <tr>
+                            <td>
+                                <div class="p-sig-box">
+                                    ${firmaDataURL ? `<img src="${firmaDataURL}" class="p-sig-img">` : ``}
+                                </div>
+                                <div class="p-sig-line"></div>
+                                <strong>${firmaNombre}</strong><br>Cliente / Testigo en Sitio
+                            </td>
+                            <td>
+                                <div class="p-sig-box"></div>
+                                <div class="p-sig-line"></div>
+                                <strong>Ingeniero REYCO</strong><br>&nbsp;
+                            </td>
+                        </tr>
+                    </table>
+                `;
+                window.print();
+                return; 
+            }
+
+            // ==========================================
+            // LOGICA: REPORTE NORMAL
+            // ==========================================
+            let htmlEquipos = "";
+            let equiposRetirados = [];
+            
+            document.querySelectorAll(".eq-item").forEach((eq, i) => {
+                const modelo = eq.querySelector(".eq-mod")?.value || "";
+                const serie = eq.querySelector(".eq-ser")?.value || "";
+                const ubic = eq.querySelector(".eq-ubi")?.value || "";
+                const estado = eq.querySelector(".estado-equipo")?.value || "";
+                
+                if (eq.querySelector(".crit-ret")?.checked) {
+                    equiposRetirados.push({ modelo, serie, ubicacion: ubic });
+                }
+
+                htmlEquipos += `<tr><td>${i + 1}</td><td>${modelo}</td><td>${serie}</td><td>${ubic}</td><td>${estado}</td></tr>`;
+            });
+
+            let htmlMateriales = "";
+            const mats = document.querySelectorAll("#mat-container .eq-item");
+            if (mats.length === 0) {
+                htmlMateriales = `<tr><td colspan="2" style="text-align:center; font-style:italic;">No se utilizaron consumibles extra</td></tr>`;
+            } else {
+                mats.forEach(mat => {
+                    const cant = mat.querySelector(".mat-cant")?.value || "0";
+                    const desc = mat.querySelector(".mat-desc")?.value || "";
+                    htmlMateriales += `<tr><td width="20%" style="text-align:center;">${cant}</td><td>${desc}</td></tr>`;
+                });
+            }
+
+            const rUps = document.querySelector('input[name="ups"]:checked')?.value || "N/A";
+            const rTierra = document.querySelector('input[name="tierra"]:checked')?.value || "N/A";
+            let htmlAlerta = "";
+            if (rUps === "NO" && rTierra === "NO") {
+                htmlAlerta = `<div class="alerta-riesgo">Aviso Legal: REYCO no se hace responsable por daños a equipos derivados de la falta de protección eléctrica (Sin UPS y Sin Tierra Física confirmada).</div>`;
+            }
+
+            const nps = document.querySelector('input[name="nps"]:checked')?.value || "No evaluado";
+
+            pTemplate.innerHTML = `
+                <div class="p-header">
+                    <div>${logoHTML}</div>
+                    <div style="text-align: right;">
+                        <h2 class="p-title">Reporte de Servicio</h2>
+                        <p style="font-size:11px; color:#64748b; margin:0;">Folio: <strong>${folio}</strong></p>
+                        <p style="font-size:11px; color:#64748b; margin:0;">Fecha: <strong>${fecha}</strong></p>
+                    </div>
+                </div>
+
+                <div class="p-section">1. Información del Sitio</div>
+                <table class="p-table">
+                    <tr><th width="15%">Cliente:</th><td width="35%">${cliente}</td><th width="15%">ID Sitio:</th><td width="35%">${document.getElementById("f_sitio").value}</td></tr>
+                    <tr><th>Tipo Serv:</th><td>${tipoSrv}</td><th>Ingeniero:</th><td>${document.getElementById("f_ing").value}</td></tr>
+                    <tr><th>Dirección:</th><td colspan="3">${document.getElementById("f_direccion").value}</td></tr>
+                </table>
+
+                <div class="p-section">2. Tiempos Operativos (SLA)</div>
+                <table class="p-table" style="text-align: center;">
+                    <tr><th>Programada</th><th>Arribo a Sitio</th><th>Acceso SITE</th><th>Término</th></tr>
+                    <tr><td>${document.getElementById("t_prog").value}</td><td>${document.getElementById("t_arr").value}</td><td>${document.getElementById("t_acc").value}</td><td>${document.getElementById("t_end").value}</td></tr>
+                </table>
+
+                <div class="p-section">3. Inventario de Equipos</div>
+                <table class="p-table">
+                    <thead><tr><th width="5%">#</th><th width="30%">Modelo</th><th width="30%">No. Serie</th><th width="20%">Ubicación</th><th width="15%">Estado</th></tr></thead>
+                    <tbody>${htmlEquipos}</tbody>
+                </table>
+
+                <div class="p-section">4. Consumibles y Materiales</div>
+                <table class="p-table">
+                    <thead><tr><th>Cantidad</th><th>Descripción del Material</th></tr></thead>
+                    <tbody>${htmlMateriales}</tbody>
+                </table>
+
+                <div class="p-section">5. Infraestructura y Trabajos Realizados</div>
+                <table class="p-table" style="border: none; margin-bottom: 5px;">
+                    <tr>
+                        <td width="50%" style="border:none;"><strong>¿UPS funcionando?</strong> <span style="color: #C0392B;">${rUps}</span></td>
+                        <td width="50%" style="border:none;"><strong>¿SITE aterrizado?</strong> <span style="color: #C0392B;">${rTierra}</span></td>
+                    </tr>
+                </table>
+                ${htmlAlerta}
+                <div style="border: 1px solid #cbd5e1; padding: 10px; font-size: 11px; min-height: 50px; white-space: pre-wrap; margin-top:5px;">${trabajos}</div>
+
+                <div class="p-section" style="margin-top: 15px;">6. Evaluación del Servicio</div>
+                <div style="text-align: center; font-size: 12px; font-weight: bold; padding: 5px; border: 1px dashed #cbd5e1;">Nivel de Satisfacción (NPS): <span style="color:var(--reyco-blue);">${nps}</span></div>
+
+                <table class="p-sigs">
+                    <tr>
+                        <td>
+                            <div class="p-sig-box">
+                                ${firmaDataURL ? `<img src="${firmaDataURL}" class="p-sig-img">` : ``}
+                            </div>
+                            <div class="p-sig-line"></div>
+                            <strong>${firmaNombre}</strong><br>Cliente / Responsable
+                        </td>
+                        <td>
+                            <div class="p-sig-box"></div>
+                            <div class="p-sig-line"></div>
+                            <strong>Ingeniero REYCO</strong><br>&nbsp;
+                        </td>
+                    </tr>
+                </table>
+            `;
+
+            // ==========================================
+            // LOGICA: ACUSE DE RETIRO
+            // ==========================================
+            if (equiposRetirados.length > 0) {
+                let htmlRetirados = "";
+                equiposRetirados.forEach((eq, i) => {
+                    htmlRetirados += `<tr><td>${i+1}</td><td>${eq.modelo}</td><td>${eq.serie}</td><td>${eq.ubicacion}</td></tr>`;
+                });
+
+                pTemplate.innerHTML += `
+                    <div style="page-break-before: always; padding-top: 20px;">
+                        <div class="p-header">
+                            <div>${logoHTML}</div>
+                            <div style="text-align: right;">
+                                <h2 class="p-title">ACUSE DE RETIRO</h2>
+                                <p style="font-size:11px; color:#64748b; margin:0;">Folio: <strong>${folio}</strong></p>
+                                <p style="font-size:11px; color:#64748b; margin:0;">Fecha: <strong>${fecha}</strong></p>
+                            </div>
+                        </div>
+
+                        <div class="p-section">Información del Cliente</div>
+                        <table class="p-table">
+                            <tr><th width="20%">Cliente:</th><td width="80%">${cliente}</td></tr>
+                        </table>
+
+                        <div class="p-section">Equipos Retirados del Sitio</div>
+                        <table class="p-table">
+                            <thead><tr><th width="5%">#</th><th>Modelo</th><th>No. Serie</th><th>Ubicación</th></tr></thead>
+                            <tbody>${htmlRetirados}</tbody>
+                        </table>
+
+                        <div class="p-section">Responsabilidad del Equipo</div>
+                        <div style="border: 1px solid #cbd5e1; padding: 15px; font-size: 11px; line-height: 1.5; text-align: justify;">
+                            El cliente autoriza a REYCO ESPECIALISTAS S.A. DE C.V. el retiro temporal del equipo descrito con el fin de realizar diagnóstico técnico.<br><br>
+                            REYCO se compromete a resguardar el equipo y realizar las pruebas necesarias. El cliente reconoce que el equipo fue retirado del sitio bajo su autorización.
+                        </div>
+
+                        <table class="p-sigs" style="margin-top: 50px;">
+                            <tr>
+                                <td>
+                                    <div class="p-sig-box"></div>
+                                    <div class="p-sig-line"></div>
+                                    Responsable del cliente
+                                </td>
+                                <td>
+                                    <div class="p-sig-box"></div>
+                                    <div class="p-sig-line"></div>
+                                    Ingeniero REYCO
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                `;
+            }
+
+            window.print();
+        });
+    }
+});

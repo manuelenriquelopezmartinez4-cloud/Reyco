@@ -12,19 +12,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     /* ===============================
-    GENERADOR DE FOLIO
-    ================================ */
-    function generarFolio(cliente) {
-        const f = new Date();
-        const y = f.getFullYear();
-        const m = String(f.getMonth() + 1).padStart(2, "0");
-        const d = String(f.getDate()).padStart(2, "0");
-        const h = String(f.getHours()).padStart(2, "0");
-        const min = String(f.getMinutes()).padStart(2, "0");
-        const clean = (cliente || "CLI").replace(/\s+/g, "_").toUpperCase();
-        return `REYCO-${clean}-${y}${m}${d}-${h}${min}`;
-    }
-    /* ===============================
     LÓGICA DE FORMULARIO DINÁMICO
     ================================ */
     const tipoSelect = document.getElementById("f_tipo");
@@ -40,42 +27,46 @@ document.addEventListener("DOMContentLoaded", () => {
         const tipo = tipoSelect.value;
 
         if (tipo === "Visita Fallida") {
-            // Ocultar lo que no sirve en visita fallida
             if(cardEquipos) cardEquipos.style.display = "none";
             if(cardMateriales) cardMateriales.style.display = "none";
             if(cardInfra) cardInfra.style.display = "none";
             if(npsContainer) npsContainer.style.display = "none";
-            
-            // Cambiar los textos para que tengan sentido
             if(titleObs) titleObs.textContent = "Causa de Visita Fallida";
             if(labelObs) labelObs.textContent = "Detalla el motivo por el cual no se ejecutó el servicio:";
-            
         } else if (tipo === "Levantamiento Técnico") {
-            // En un levantamiento casi nunca se usan materiales, los ocultamos por limpieza
             if(cardEquipos) cardEquipos.style.display = "block";
             if(cardMateriales) cardMateriales.style.display = "none";
             if(cardInfra) cardInfra.style.display = "block";
             if(npsContainer) npsContainer.style.display = "block";
-            
             if(titleObs) titleObs.textContent = "Trabajos Realizados";
             if(labelObs) labelObs.textContent = "Descripción del levantamiento:";
-
         } else {
-            // Mantenimiento y otros (Muestra todo)
             if(cardEquipos) cardEquipos.style.display = "block";
             if(cardMateriales) cardMateriales.style.display = "block";
             if(cardInfra) cardInfra.style.display = "block";
             if(npsContainer) npsContainer.style.display = "block";
-
             if(titleObs) titleObs.textContent = "Trabajos Realizados";
             if(labelObs) labelObs.textContent = "Descripción de actividades y reparaciones:";
         }
     }
 
-    // Escuchar cada que el técnico cambie el selector
     if (tipoSelect) {
         tipoSelect.addEventListener("change", adaptarFormulario);
-        adaptarFormulario(); // Ejecutar una vez al cargar la página para acomodar la vista inicial
+        adaptarFormulario(); 
+    }
+
+    /* ===============================
+    GENERADOR DE FOLIO
+    ================================ */
+    function generarFolio(cliente) {
+        const f = new Date();
+        const y = f.getFullYear();
+        const m = String(f.getMonth() + 1).padStart(2, "0");
+        const d = String(f.getDate()).padStart(2, "0");
+        const h = String(f.getHours()).padStart(2, "0");
+        const min = String(f.getMinutes()).padStart(2, "0");
+        const clean = (cliente || "CLI").replace(/\s+/g, "_").toUpperCase();
+        return `REYCO-${clean}-${y}${m}${d}-${h}${min}`;
     }
 
     /* ===============================
@@ -85,7 +76,6 @@ document.addEventListener("DOMContentLoaded", () => {
         btn.addEventListener('click', () => {
             const inputId = btn.dataset.target;
             const now = new Date();
-            // Formato HH:MM
             document.getElementById(inputId).value = now.toTimeString().substring(0, 5);
         });
     });
@@ -126,7 +116,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if(btnAddEq) btnAddEq.addEventListener("click", crearEquipo);
 
     /* ===============================
-    MATERIALES Y CONSUMIBLES DINÁMICOS
+    MATERIALES DINÁMICOS
     ================================ */
     const matContainer = document.getElementById("mat-container");
     const btnAddMat = document.getElementById("btnAddMat");
@@ -151,6 +141,8 @@ document.addEventListener("DOMContentLoaded", () => {
     ================================ */
     const canvas = document.getElementById("sigCanvas");
     let ctx = null;
+    let signatureIsEmpty = true; // Para saber si realmente firmaron
+
     if (canvas) {
         ctx = canvas.getContext("2d");
         let drawing = false;
@@ -158,14 +150,17 @@ document.addEventListener("DOMContentLoaded", () => {
             const rect = canvas.getBoundingClientRect();
             return { x: (e.touches ? e.touches[0].clientX : e.clientX) - rect.left, y: (e.touches ? e.touches[0].clientY : e.clientY) - rect.top };
         }
-        function startDraw(e) { drawing = true; const pos = getPos(e); ctx.beginPath(); ctx.moveTo(pos.x, pos.y); }
+        function startDraw(e) { drawing = true; signatureIsEmpty = false; const pos = getPos(e); ctx.beginPath(); ctx.moveTo(pos.x, pos.y); }
         function draw(e) { if (!drawing) return; e.preventDefault(); const pos = getPos(e); ctx.lineTo(pos.x, pos.y); ctx.stroke(); }
         function endDraw() { drawing = false; }
         
         canvas.addEventListener("mousedown", startDraw); canvas.addEventListener("mousemove", draw); canvas.addEventListener("mouseup", endDraw);
         canvas.addEventListener("touchstart", startDraw); canvas.addEventListener("touchmove", draw); canvas.addEventListener("touchend", endDraw);
 
-        document.getElementById("btnClearSig").onclick = () => ctx.clearRect(0, 0, canvas.width, canvas.height);
+        document.getElementById("btnClearSig").onclick = () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            signatureIsEmpty = true;
+        };
     }
 
     /* ===============================
@@ -174,33 +169,24 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnPDF = document.getElementById("btnPDF");
     if(btnPDF) {
         btnPDF.addEventListener("click", () => {
-            // 1. Recopilar datos generales
             const cliente = document.getElementById("f_cliente")?.value || "Cliente";
             const folio = generarFolio(cliente);
             document.title = folio;
             const fecha = document.getElementById("f_fecha")?.value || new Date().toLocaleDateString();
             const tipoSrv = document.getElementById("f_tipo")?.value;
-            const firmaNombre = document.getElementById("f_firma")?.value;
-            const firmaDataURL = canvas ? canvas.toDataURL() : "";
+            const firmaNombre = document.getElementById("f_firma")?.value || "_________________________";
+            
+            // Si el canvas no está vacío, sacamos la imagen. Si está vacío, mandamos un string vacío.
+            const firmaDataURL = (!signatureIsEmpty && canvas) ? canvas.toDataURL() : "";
             const trabajos = document.getElementById("f_acts")?.value || "Sin observaciones.";
 
             const pTemplate = document.getElementById("print-template");
-            pTemplate.innerHTML = ""; // Limpiamos la plantilla
+            pTemplate.innerHTML = ""; 
 
-            // SVG del Logo Corporativo (Reutilizable)
-            const logoSVG = `
-                <svg viewBox="0 0 350 120" class="p-logo-svg">
-                    <text x="0" y="80" font-family="Arial, sans-serif" font-size="80" font-weight="900" fill="#154360">REYC</text>
-                    <circle cx="280" cy="55" r="25" fill="none" stroke="#154360" stroke-width="16"/>
-                    <circle cx="295" cy="35" r="6" fill="#5DADE2"/>
-                    <path d="M310,20 A30,30 0 0,1 330,50" fill="none" stroke="#5DADE2" stroke-width="5"/>
-                    <path d="M320,10 A45,45 0 0,1 350,60" fill="none" stroke="#5DADE2" stroke-width="5"/>
-                    <path d="M330,0  A60,60 0 0,1 370,70" fill="none" stroke="#5DADE2" stroke-width="5"/>
-                    <line x1="60" y1="95" x2="310" y2="95" stroke="#5DADE2" stroke-width="4"/>
-                    <line x1="310" y1="95" x2="310" y2="80" stroke="#5DADE2" stroke-width="4"/>
-                    <text x="50" y="115" font-family="Arial, sans-serif" font-size="16" font-weight="bold" font-style="italic" fill="#C0392B">ESPECIALISTAS S.A DE C.V</text>
-                </svg>
-            `;
+            // ==========================================
+            // NUEVO LOGO (IMAGEN PNG)
+            // ==========================================
+            const logoHTML = `<img src="logo.png" class="p-logo-img">`;
 
             // ==========================================
             // LOGICA: VISITA FALLIDA
@@ -208,7 +194,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (tipoSrv === "Visita Fallida") {
                 pTemplate.innerHTML = `
                     <div class="p-header">
-                        <div>${logoSVG}</div>
+                        <div>${logoHTML}</div>
                         <div style="text-align: right;">
                             <h2 class="p-title" style="color: #C0392B;">ACTA DE VISITA FALLIDA</h2>
                             <p style="font-size:11px; color:#64748b; margin:0;">Folio: <strong>${folio}</strong></p>
@@ -227,24 +213,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     <div class="p-section">3. Disposiciones Generales (SLA)</div>
                     <div style="border: 1px solid #cbd5e1; padding: 10px; font-size: 10px; text-align: justify; line-height: 1.4;">
-                        Por medio del presente documento se hace constar que el ingeniero asignado por REYCO ESPECIALISTAS S.A. DE C.V. se presentó en sitio en tiempo y forma según el SLA acordado. Sin embargo, no fue posible llevar a cabo los trabajos programados por razones imputables a factores externos (falta de accesos, ausencia de personal responsable, fallas eléctricas de origen, etc.) detallados en el rubro anterior. El tiempo invertido en traslados y tiempos de espera será considerado para la facturación o deducción de horas de póliza correspondientes.
+                        Por medio del presente documento se hace constar que el ingeniero asignado por REYCO ESPECIALISTAS S.A. DE C.V. se presentó en sitio en tiempo y forma según el SLA acordado. Sin embargo, no fue posible llevar a cabo los trabajos programados por razones imputables a factores externos detallados en el rubro anterior. El tiempo invertido en traslados y tiempos de espera será considerado para la facturación o deducción de horas.
                     </div>
 
                     <table class="p-sigs">
                         <tr>
                             <td>
-                                <img src="${firmaDataURL}" class="p-sig-img">
+                                <div class="p-sig-box">
+                                    ${firmaDataURL ? `<img src="${firmaDataURL}" class="p-sig-img">` : ``}
+                                </div>
                                 <div class="p-sig-line"></div>
                                 <strong>${firmaNombre}</strong><br>Cliente / Testigo en Sitio
                             </td>
                             <td>
-                                <div class="p-sig-line"></div>Ingeniero REYCO
+                                <div class="p-sig-box"></div>
+                                <div class="p-sig-line"></div>
+                                <strong>Ingeniero REYCO</strong><br>&nbsp;
                             </td>
                         </tr>
                     </table>
                 `;
                 window.print();
-                return; // Cortamos la ejecución aquí
+                return; 
             }
 
             // ==========================================
@@ -253,7 +243,6 @@ document.addEventListener("DOMContentLoaded", () => {
             let htmlEquipos = "";
             let equiposRetirados = [];
             
-            // Evaluar Equipos
             document.querySelectorAll(".eq-item").forEach((eq, i) => {
                 const modelo = eq.querySelector(".eq-mod")?.value || "";
                 const serie = eq.querySelector(".eq-ser")?.value || "";
@@ -267,7 +256,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 htmlEquipos += `<tr><td>${i + 1}</td><td>${modelo}</td><td>${serie}</td><td>${ubic}</td><td>${estado}</td></tr>`;
             });
 
-            // Evaluar Materiales
             let htmlMateriales = "";
             const mats = document.querySelectorAll("#mat-container .eq-item");
             if (mats.length === 0) {
@@ -280,7 +268,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 });
             }
 
-            // Evaluar Riesgo Eléctrico
             const rUps = document.querySelector('input[name="ups"]:checked')?.value || "N/A";
             const rTierra = document.querySelector('input[name="tierra"]:checked')?.value || "N/A";
             let htmlAlerta = "";
@@ -288,13 +275,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 htmlAlerta = `<div class="alerta-riesgo">Aviso Legal: REYCO no se hace responsable por daños a equipos derivados de la falta de protección eléctrica (Sin UPS y Sin Tierra Física confirmada).</div>`;
             }
 
-            // Evaluar NPS
             const nps = document.querySelector('input[name="nps"]:checked')?.value || "No evaluado";
 
-            // Construir Reporte Normal
             pTemplate.innerHTML = `
                 <div class="p-header">
-                    <div>${logoSVG}</div>
+                    <div>${logoHTML}</div>
                     <div style="text-align: right;">
                         <h2 class="p-title">Reporte de Servicio</h2>
                         <p style="font-size:11px; color:#64748b; margin:0;">Folio: <strong>${folio}</strong></p>
@@ -343,19 +328,23 @@ document.addEventListener("DOMContentLoaded", () => {
                 <table class="p-sigs">
                     <tr>
                         <td>
-                            <img src="${firmaDataURL}" class="p-sig-img">
+                            <div class="p-sig-box">
+                                ${firmaDataURL ? `<img src="${firmaDataURL}" class="p-sig-img">` : ``}
+                            </div>
                             <div class="p-sig-line"></div>
                             <strong>${firmaNombre}</strong><br>Cliente / Responsable
                         </td>
                         <td>
-                            <div class="p-sig-line"></div>Ingeniero REYCO
+                            <div class="p-sig-box"></div>
+                            <div class="p-sig-line"></div>
+                            <strong>Ingeniero REYCO</strong><br>&nbsp;
                         </td>
                     </tr>
                 </table>
             `;
 
             // ==========================================
-            // LOGICA: ACUSE DE RETIRO (AÑADIR PÁGINA)
+            // LOGICA: ACUSE DE RETIRO
             // ==========================================
             if (equiposRetirados.length > 0) {
                 let htmlRetirados = "";
@@ -366,7 +355,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 pTemplate.innerHTML += `
                     <div style="page-break-before: always; padding-top: 20px;">
                         <div class="p-header">
-                            <div>${logoSVG}</div>
+                            <div>${logoHTML}</div>
                             <div style="text-align: right;">
                                 <h2 class="p-title">ACUSE DE RETIRO</h2>
                                 <p style="font-size:11px; color:#64748b; margin:0;">Folio: <strong>${folio}</strong></p>
@@ -387,17 +376,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
                         <div class="p-section">Responsabilidad del Equipo</div>
                         <div style="border: 1px solid #cbd5e1; padding: 15px; font-size: 11px; line-height: 1.5; text-align: justify;">
-                            El cliente autoriza a REYCO ESPECIALISTAS S.A. DE C.V. el retiro temporal del equipo descrito en este documento con el fin de realizar diagnóstico técnico, reparación o evaluación especializada en laboratorio.<br><br>
-                            Durante este proceso, REYCO se compromete a resguardar el equipo y realizar las pruebas necesarias para determinar su estado operativo. El cliente reconoce que el equipo fue retirado del sitio bajo su autorización y que será informado posteriormente del resultado del diagnóstico y las acciones correctivas recomendadas.
+                            El cliente autoriza a REYCO ESPECIALISTAS S.A. DE C.V. el retiro temporal del equipo descrito con el fin de realizar diagnóstico técnico.<br><br>
+                            REYCO se compromete a resguardar el equipo y realizar las pruebas necesarias. El cliente reconoce que el equipo fue retirado del sitio bajo su autorización.
                         </div>
 
                         <table class="p-sigs" style="margin-top: 50px;">
                             <tr>
                                 <td>
+                                    <div class="p-sig-box"></div>
                                     <div class="p-sig-line"></div>
                                     Responsable del cliente
                                 </td>
                                 <td>
+                                    <div class="p-sig-box"></div>
                                     <div class="p-sig-line"></div>
                                     Ingeniero REYCO
                                 </td>
@@ -407,9 +398,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 `;
             }
 
-            // Finalmente, imprimimos
             window.print();
         });
     }
 });
-
